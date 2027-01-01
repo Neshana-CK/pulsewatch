@@ -5,6 +5,9 @@ Monitor APIs, detect downtime, track response times, and notify developers when 
 A full-stack platform that continuously checks your API endpoints, detects outages, opens incidents automatically, and publishes a public status page.
 
 > New to this stack? Read **[GUIDE.md](GUIDE.md)** for a complete step-by-step walkthrough from an empty folder.
+> Want it online? **[DEPLOY.md](DEPLOY.md)** deploys it for free (MongoDB Atlas + Render + Vercel).
+
+**Live demo:** _add your Vercel link here after deploying_
 
 **Stack:** React (Vite) · Node.js · Express · MongoDB (Mongoose) · Redis (BullMQ, caching, locks)
 

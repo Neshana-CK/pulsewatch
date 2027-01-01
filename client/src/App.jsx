@@ -1,5 +1,6 @@
-import { Routes, Route, Navigate, NavLink, useNavigate } from "react-router-dom";
+import { Routes, Route, Navigate, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { auth } from "./api.js";
+import { Icon, Logo, ThemeToggle } from "./ui.jsx";
 import Login from "./pages/Login.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import MonitorDetail from "./pages/MonitorDetail.jsx";
@@ -12,20 +13,31 @@ function Protected({ children }) {
 
 function Layout({ children }) {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const logout = () => {
     auth.clear();
     navigate("/login");
   };
+  // "Monitors" stays highlighted on a monitor's detail page too
+  const monitorsActive = pathname === "/" || pathname.startsWith("/monitors");
+
   return (
     <>
       <header className="nav">
-        <strong className="brand">PulseWatch</strong>
-        <NavLink to="/">Monitors</NavLink>
-        <NavLink to="/incidents">Incidents</NavLink>
-        <a href={`/status/${auth.user?.id}`} target="_blank" rel="noreferrer">Public status page</a>
-        <span className="spacer" />
-        <span className="muted">{auth.user?.email}</span>
-        <button className="btn ghost" onClick={logout}>Log out</button>
+        <div className="nav-inner">
+          <Logo />
+          <nav className="nav-links">
+            <NavLink to="/" end className={monitorsActive ? "active" : ""}>Monitors</NavLink>
+            <NavLink to="/incidents">Incidents</NavLink>
+            <a href={`/status/${auth.user?.id}`} target="_blank" rel="noreferrer">
+              Status page <Icon name="globe" size={14} />
+            </a>
+          </nav>
+          <span className="spacer" />
+          <span className="user-chip">{auth.user?.email}</span>
+          <ThemeToggle />
+          <button className="btn ghost sm" onClick={logout}>Log out</button>
+        </div>
       </header>
       <main className="container">{children}</main>
     </>

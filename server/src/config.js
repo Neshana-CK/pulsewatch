@@ -9,4 +9,5 @@ export const config = {
   slackWebhook: process.env.SLACK_WEBHOOK_URL || "",
   allowPrivateTargets: process.env.ALLOW_PRIVATE_TARGETS === "true",
   checkRetentionDays: Number(process.env.CHECK_RETENTION_DAYS || 30),
+  runWorkerInApi: process.env.RUN_WORKER_IN_API === "true",
 };

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../api.js";
+import { Icon } from "../ui.jsx";
 
 function duration(start, end) {
   const s = Math.max(0, Math.round((new Date(end || Date.now()) - new Date(start)) / 1000));
@@ -42,27 +43,43 @@ export default function Incidents() {
 
   return (
     <>
-      <div className="title-row">
-        <h2>Incidents</h2>
-        <select value={filter} onChange={(e) => setFilter(e.target.value)}>
-          <option value="">All</option>
+      <div className="page-head">
+        <div>
+          <h1>Incidents</h1>
+          <p className="muted">Opened automatically after repeated failed checks, resolved when the service recovers.</p>
+        </div>
+        <select className="filter" value={filter} onChange={(e) => setFilter(e.target.value)}>
+          <option value="">All incidents</option>
           <option value="triggered">Triggered</option>
           <option value="acknowledged">Acknowledged</option>
           <option value="resolved">Resolved</option>
         </select>
       </div>
       {error && <div className="error">{error}</div>}
-      {incidents.length === 0 && <p className="muted">No incidents. 🎉</p>}
+
+      {incidents.length === 0 && (
+        <div className="card">
+          <div className="empty">
+            <span className="empty-icon good"><Icon name="check" size={26} /></span>
+            <strong>No incidents</strong>
+            <span className="muted">Everything is running smoothly.</span>
+          </div>
+        </div>
+      )}
 
       {incidents.map((i) => (
-        <div key={i._id} className="card">
-          <div className="title-row">
+        <div key={i._id} className={`card incident ${i.status}`}>
+          <div className="incident-head">
             <div>
-              <strong>{i.title}</strong>{" "}
-              <span className={`badge ${i.status}`}>{i.status}</span>{" "}
-              <span className="badge sev">{i.severity}</span>
-              <div className="muted">
-                {i.monitor?.url} · started {new Date(i.startedAt).toLocaleString()} · {i.status === "resolved" ? `lasted ${duration(i.startedAt, i.resolvedAt)}` : `ongoing ${duration(i.startedAt)}`}
+              <div className="title-line">
+                <strong className="incident-title">{i.title}</strong>
+                <span className={`badge ${i.status}`}><i className="dot" />{i.status}</span>
+                <span className="badge sev">{i.severity}</span>
+              </div>
+              <div className="muted incident-meta">
+                <span className="mono">{i.monitor?.url}</span>
+                <span>Started {new Date(i.startedAt).toLocaleString()}</span>
+                <span>{i.status === "resolved" ? `Lasted ${duration(i.startedAt, i.resolvedAt)}` : `Ongoing for ${duration(i.startedAt)}`}</span>
               </div>
             </div>
             <div className="actions">
@@ -76,17 +93,18 @@ export default function Incidents() {
             <div className="timeline">
               {i.timeline.map((t, idx) => (
                 <div key={idx} className={`tl ${t.type}`}>
+                  <span className="tl-dot" />
                   <span className="tl-time">{new Date(t.at).toLocaleTimeString()}</span>
                   <span className="tl-type">{t.type}</span>
-                  <span>{t.message}</span>
+                  <span className="tl-msg">{t.message}</span>
                 </div>
               ))}
               <form
-                className="row-form"
+                className="note-form"
                 onSubmit={(e) => { e.preventDefault(); if (comment.trim()) act(i._id, "comment", { message: comment }); }}
               >
                 <input className="grow" placeholder="Add a note to the timeline…" value={comment} onChange={(e) => setComment(e.target.value)} />
-                <button className="btn sm">Add</button>
+                <button className="btn sm">Add note</button>
               </form>
             </div>
           )}

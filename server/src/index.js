@@ -35,3 +35,11 @@ app.use((err, _req, res, _next) => {
 await mongoose.connect(config.mongoUri);
 console.log("[api] MongoDB connected");
 app.listen(config.port, () => console.log(`[api] listening on :${config.port}`));
+
+// Free hosting has no background workers, so the API process can run the
+// check worker itself. Locally we keep them as two processes.
+if (config.runWorkerInApi) {
+  const { startWorker } = await import("./workerCore.js");
+  await startWorker();
+  console.log("[api] check worker running inside the API process");
+}
