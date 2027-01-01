@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://YOUR-API-NAME.onrender.com/api/:path*"
+      "destination": "https://pulsewatch-api-zbit.onrender.com/api/:path*"
     },
     {
       "source": "/(.*)",
